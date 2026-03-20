@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+venv/
+.env
+target/
+dbt_packages/
+logs/
+.vscode/
+.idea/

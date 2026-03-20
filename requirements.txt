@@ -1,0 +1,4 @@
+requests
+clickhouse-connect
+python-dotenv
+dbt-clickhouse

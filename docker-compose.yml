@@ -1,0 +1,44 @@
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:latest
+    container_name: TestTaskClickHouse
+    env_file:
+      - .env
+    environment:
+      - CLICKHOUSE_USER=${USER}
+      - CLICKHOUSE_PASSWORD=${PASSWORD}
+      - CLICKHOUSE_DB=${DB}
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    volumes:
+      - ./DB_init:/docker-entrypoint-initdb.d/
+      - clickhouse_data:/var/lib/clickhouse
+    ulimits:
+      nofile:
+        soft: 99999
+        hard: 99999
+    healthcheck:
+      test: >
+        wget --spider -q 
+        --header="X-ClickHouse-User: ${USER}"
+        --header="X-ClickHouse-Key: ${PASSWORD}"
+        localhost:8123/ping || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  app:
+    build: .
+    container_name: python_etl_script
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    restart: on-failure
+volumes:
+  clickhouse_data:

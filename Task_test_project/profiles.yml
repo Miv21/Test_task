@@ -1,0 +1,11 @@
+Task_test_project:
+  target: dev
+  outputs:
+    dev:
+      type: clickhouse
+      host: "{{env_var('HOST')}}"
+      port: "{{env_var('PORT') | int}}"
+      user: "{{env_var('USER')}}"
+      password: "{{env_var('PASSWORD')}}"
+      schema: "{{ env_var('DB') }}"
+      secure: False
